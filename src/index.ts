@@ -575,6 +575,164 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ['courseId', 'assignmentId', 'userId', 'grade', 'rubricAssessment'],
         },
       },
+      {
+        name: 'canvas_get_discussion_entries',
+        description: 'Get all entries (posts) from a discussion topic',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: {
+              type: 'string',
+              description: 'Course ID',
+            },
+            topicId: {
+              type: 'string',
+              description: 'Discussion topic ID',
+            },
+          },
+          required: ['courseId', 'topicId'],
+        },
+      },
+      {
+        name: 'canvas_get_discussion_replies',
+        description: 'Get replies to a specific discussion entry',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: {
+              type: 'string',
+              description: 'Course ID',
+            },
+            topicId: {
+              type: 'string',
+              description: 'Discussion topic ID',
+            },
+            entryId: {
+              type: 'string',
+              description: 'Discussion entry ID',
+            },
+          },
+          required: ['courseId', 'topicId', 'entryId'],
+        },
+      },
+      {
+        name: 'canvas_post_discussion_entry',
+        description: 'Post a new entry to a discussion topic',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: {
+              type: 'string',
+              description: 'Course ID',
+            },
+            topicId: {
+              type: 'string',
+              description: 'Discussion topic ID',
+            },
+            message: {
+              type: 'string',
+              description: 'Message content (HTML allowed)',
+            },
+          },
+          required: ['courseId', 'topicId', 'message'],
+        },
+      },
+      {
+        name: 'canvas_post_discussion_reply',
+        description: 'Reply to a specific discussion entry',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: {
+              type: 'string',
+              description: 'Course ID',
+            },
+            topicId: {
+              type: 'string',
+              description: 'Discussion topic ID',
+            },
+            entryId: {
+              type: 'string',
+              description: 'Discussion entry ID to reply to',
+            },
+            message: {
+              type: 'string',
+              description: 'Reply message content (HTML allowed)',
+            },
+          },
+          required: ['courseId', 'topicId', 'entryId', 'message'],
+        },
+      },
+      {
+        name: 'canvas_review_posts_and_create_drafts',
+        description: 'Review all student posts in a discussion and create draft responses',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: {
+              type: 'string',
+              description: 'Course ID',
+            },
+            topicId: {
+              type: 'string',
+              description: 'Discussion topic ID',
+            },
+            reviewPrompt: {
+              type: 'string',
+              description: 'Optional custom review prompt/context for generating responses',
+            },
+          },
+          required: ['courseId', 'topicId'],
+        },
+      },
+      {
+        name: 'canvas_save_draft_response',
+        description: 'Save a draft response for later publication',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            topicId: {
+              type: 'number',
+              description: 'Discussion topic ID',
+            },
+            entryId: {
+              type: 'number',
+              description: 'Entry ID to reply to (optional for new entries)',
+            },
+            message: {
+              type: 'string',
+              description: 'Draft message content',
+            },
+          },
+          required: ['topicId', 'message'],
+        },
+      },
+      {
+        name: 'canvas_publish_draft_response',
+        description: 'Publish a saved draft response to Canvas',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: {
+              type: 'string',
+              description: 'Course ID',
+            },
+            draftId: {
+              type: 'string',
+              description: 'Draft ID to publish',
+            },
+          },
+          required: ['courseId', 'draftId'],
+        },
+      },
+      {
+        name: 'canvas_get_draft_responses',
+        description: 'Get all saved draft responses',
+        inputSchema: {
+          type: 'object',
+          properties: {},
+        },
+      },
     ],
   };
 });
@@ -967,6 +1125,130 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             {
               type: 'text',
               text: JSON.stringify(submission, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'canvas_get_discussion_entries': {
+        const client = getCanvasClient();
+        const { courseId, topicId } = args as { courseId: string; topicId: string };
+        const entries = await client.getDiscussionEntries(courseId, topicId);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(entries, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'canvas_get_discussion_replies': {
+        const client = getCanvasClient();
+        const { courseId, topicId, entryId } = args as { courseId: string; topicId: string; entryId: string };
+        const replies = await client.getDiscussionReplies(courseId, topicId, entryId);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(replies, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'canvas_post_discussion_entry': {
+        const client = getCanvasClient();
+        const { courseId, topicId, message } = args as { courseId: string; topicId: string; message: string };
+        const entry = await client.postDiscussionEntry(courseId, topicId, message);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(entry, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'canvas_post_discussion_reply': {
+        const client = getCanvasClient();
+        const { courseId, topicId, entryId, message } = args as {
+          courseId: string;
+          topicId: string;
+          entryId: string;
+          message: string;
+        };
+        const reply = await client.postDiscussionReply(courseId, topicId, entryId, message);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(reply, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'canvas_review_posts_and_create_drafts': {
+        const client = getCanvasClient();
+        const { courseId, topicId, reviewPrompt } = args as {
+          courseId: string;
+          topicId: string;
+          reviewPrompt?: string;
+        };
+        const drafts = await client.reviewStudentPostsAndCreateDrafts(courseId, topicId, reviewPrompt);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(drafts, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'canvas_save_draft_response': {
+        const client = getCanvasClient();
+        const { topicId, entryId, message } = args as {
+          topicId: number;
+          entryId?: number;
+          message: string;
+        };
+        const draft = await client.saveDraftResponse(topicId, entryId || null, message);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(draft, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'canvas_publish_draft_response': {
+        const client = getCanvasClient();
+        const { courseId, draftId } = args as { courseId: string; draftId: string };
+        const published = await client.publishDraftResponse(courseId, draftId);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(published, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'canvas_get_draft_responses': {
+        const client = getCanvasClient();
+        const drafts = await client.getDraftResponses();
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(drafts, null, 2),
             },
           ],
         };

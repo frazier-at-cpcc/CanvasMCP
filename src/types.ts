@@ -164,3 +164,38 @@ export interface RubricAssessmentRequest {
     comments?: string;
   };
 }
+
+export interface DiscussionEntry {
+  id: number;
+  user_id: number;
+  created_at: string;
+  updated_at: string;
+  message: string;
+  user_name: string;
+  user: User;
+  read_state: string;
+  forced_entries?: DiscussionEntry[];
+  replies?: DiscussionEntry[];
+  recent_replies?: DiscussionEntry[];
+  has_more_replies: boolean;
+}
+
+export interface DiscussionReply {
+  id: number;
+  user_id: number;
+  created_at: string;
+  updated_at: string;
+  message: string;
+  user_name: string;
+  parent_id?: number;
+}
+
+export interface DraftResponse {
+  id: string;
+  discussion_topic_id: number;
+  entry_id?: number;
+  message: string;
+  created_at: string;
+  updated_at: string;
+  is_published: boolean;
+}

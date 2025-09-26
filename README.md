@@ -7,6 +7,7 @@ A Model Context Protocol (MCP) tool for Canvas LMS integration, designed for cou
 - **Course Management**: List, view, and manage courses
 - **Assignment Operations**: Create, update, and manage assignments
 - **Announcement System**: Create, schedule, update, and delete announcements
+- **Discussion Board Management**: Read posts, create replies, and manage draft responses
 - **Rubric Assessment**: Read rubrics, view assessments, and grade with rubrics
 - **Student Management**: View enrollments and user profiles
 - **Grading**: Grade submissions and manage gradebook entries
@@ -77,6 +78,16 @@ Before using the tool, you need to configure your Canvas connection:
 - `canvas_get_account_rubrics` - Get all rubrics for an account
 - `canvas_get_submission_rubric_assessment` - Get rubric assessment for a submission
 - `canvas_grade_with_rubric` - Grade a submission using rubric criteria
+
+### Discussion Boards
+- `canvas_get_discussion_entries` - Get all posts from a discussion topic
+- `canvas_get_discussion_replies` - Get replies to a specific discussion entry
+- `canvas_post_discussion_entry` - Post a new entry to a discussion
+- `canvas_post_discussion_reply` - Reply to a specific discussion entry
+- `canvas_review_posts_and_create_drafts` - Auto-review student posts and create draft responses
+- `canvas_save_draft_response` - Save a draft response for later publication
+- `canvas_publish_draft_response` - Publish a saved draft response
+- `canvas_get_draft_responses` - Get all saved draft responses
 
 ### User Management
 - `canvas_search_users` - Search for users across the Canvas instance
@@ -211,6 +222,53 @@ Before using the tool, you need to configure your Canvas connection:
     "courseId": "12345",
     "assignmentId": "67890",
     "userId": "54321"
+  }
+}
+```
+
+### Review Student Posts and Create Drafts
+```json
+{
+  "tool": "canvas_review_posts_and_create_drafts",
+  "arguments": {
+    "courseId": "12345",
+    "topicId": "98765",
+    "reviewPrompt": "Focus on encouraging critical thinking and providing constructive feedback."
+  }
+}
+```
+
+### Get Discussion Entries
+```json
+{
+  "tool": "canvas_get_discussion_entries",
+  "arguments": {
+    "courseId": "12345",
+    "topicId": "98765"
+  }
+}
+```
+
+### Post Discussion Reply
+```json
+{
+  "tool": "canvas_post_discussion_reply",
+  "arguments": {
+    "courseId": "12345",
+    "topicId": "98765",
+    "entryId": "11111",
+    "message": "<p>Great point! Can you expand on how this relates to our reading?</p>"
+  }
+}
+```
+
+### Publish Draft Response
+```json
+{
+  "tool": "canvas_publish_draft_response",
+  "arguments": {
+    "courseId": "12345",
+    "draftId": "98765_11111_1703123456789"
   }
 }
 ```
