@@ -1,0 +1,5 @@
+{
+  "baseUrl": "https://your-institution.instructure.com",
+  "accessToken": "your-canvas-api-token-here",
+  "accountId": "1"
+}
