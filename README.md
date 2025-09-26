@@ -1,6 +1,6 @@
 # Canvas MCP Tool
 
-A Model Context Protocol (MCP) tool for Canvas LMS integration, designed for course instructors and developers to interact with Canvas programmatically.
+A comprehensive Model Context Protocol (MCP) tool for Canvas LMS integration, designed for course instructors and developers to interact with Canvas programmatically. This tool provides 28 specialized functions covering all major Canvas operations from course management to automated discussion board interactions.
 
 ## Features
 
@@ -15,14 +15,37 @@ A Model Context Protocol (MCP) tool for Canvas LMS integration, designed for cou
 
 ## Installation
 
-1. Clone this repository
-2. Install dependencies:
+### Prerequisites
+- Node.js 18+
+- npm or yarn
+- Canvas LMS instance with API access
+
+### Setup Steps
+
+1. **Clone and Install**
    ```bash
+   git clone <repository-url>
+   cd CanvasMCP
    npm install
    ```
-3. Build the project:
+
+2. **Build the Project**
    ```bash
    npm run build
+   ```
+
+3. **Configure MCP Client**
+   Add to your MCP client configuration:
+   ```json
+   {
+     "mcpServers": {
+       "canvas": {
+         "command": "node",
+         "args": ["./dist/index.js"],
+         "cwd": "./path/to/CanvasMCP"
+       }
+     }
+   }
    ```
 
 ## Configuration
@@ -63,6 +86,7 @@ Before using the tool, you need to configure your Canvas connection:
 ### Submissions and Grading
 - `canvas_get_submissions` - Get submissions for an assignment
 - `canvas_grade_submission` - Grade a student submission
+- `canvas_grade_with_rubric` - Grade a submission using rubric criteria
 
 ### Announcements
 - `canvas_get_announcements` - Get announcements across multiple contexts
@@ -77,7 +101,6 @@ Before using the tool, you need to configure your Canvas connection:
 - `canvas_get_rubric` - Get details of a specific rubric with criteria and ratings
 - `canvas_get_account_rubrics` - Get all rubrics for an account
 - `canvas_get_submission_rubric_assessment` - Get rubric assessment for a submission
-- `canvas_grade_with_rubric` - Grade a submission using rubric criteria
 
 ### Discussion Boards
 - `canvas_get_discussion_entries` - Get all posts from a discussion topic
@@ -92,6 +115,33 @@ Before using the tool, you need to configure your Canvas connection:
 ### User Management
 - `canvas_search_users` - Search for users across the Canvas instance
 - `canvas_get_user_profile` - Get user profile information
+
+## Tool Summary
+
+**Total Tools: 28**
+
+| Category | Tools | Description |
+|----------|-------|-------------|
+| **Configuration** | 1 | Initial setup and authentication |
+| **Course Management** | 4 | Course listing, details, users, and enrollments |
+| **Assignment Management** | 4 | Create, read, update assignments |
+| **Grading & Submissions** | 3 | View submissions, grade with/without rubrics |
+| **Announcements** | 6 | Create, schedule, update, delete announcements |
+| **Rubrics** | 4 | Read rubrics and assessments |
+| **Discussion Boards** | 8 | Read posts, create responses, manage drafts |
+| **User Management** | 2 | Search users and view profiles |
+
+## Key Workflows
+
+### 🎓 **Instructor Efficiency**
+- **Automated Discussion Feedback**: Review all student posts → Generate personalized responses → Save as drafts → Review & publish
+- **Rubric-Based Grading**: Retrieve assignment rubrics → Apply detailed scoring → Provide criterion-specific feedback
+- **Scheduled Communications**: Create and schedule announcements for optimal timing
+
+### 🔧 **Developer Integration**
+- **Bulk Operations**: Process multiple courses, assignments, or users programmatically
+- **Data Analytics**: Extract course data, submission patterns, and engagement metrics
+- **Workflow Automation**: Chain multiple Canvas operations for complex administrative tasks
 
 ## Usage Examples
 
@@ -273,11 +323,43 @@ Before using the tool, you need to configure your Canvas connection:
 }
 ```
 
+## File Structure
+
+```
+CanvasMCP/
+├── src/
+│   ├── index.ts          # Main MCP server
+│   ├── canvas-client.ts  # Canvas API client
+│   └── types.ts          # TypeScript definitions
+├── dist/                 # Built JavaScript files
+├── discussion_drafts/    # Local draft storage (auto-created)
+├── openapi3.yaml         # Canvas API specification
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+## Draft Management
+
+The tool includes a local draft management system for discussion responses:
+
+- **Storage**: Drafts are saved as JSON files in the `discussion_drafts/` directory
+- **Format**: `{topicId}_{entryId}_{timestamp}.json`
+- **Persistence**: Drafts survive between sessions and can be reviewed before publishing
+- **Metadata**: Each draft includes topic ID, entry ID, timestamp, and publication status
+
 ## Development
 
 - `npm run dev` - Run in development mode with hot reload
 - `npm run build` - Build the TypeScript project
 - `npm run start` - Run the built project
+
+### Adding New Features
+
+1. Add types to `src/types.ts`
+2. Implement methods in `src/canvas-client.ts`
+3. Add MCP tools to `src/index.ts`
+4. Update this README with new functionality
 
 ## API Reference
 
@@ -285,10 +367,57 @@ This tool is built using the Canvas LMS REST API. The OpenAPI specification is i
 
 ## Security
 
-- API tokens are sensitive credentials. Store them securely and never commit them to version control
-- Use environment variables or secure configuration management for production deployments
-- Regularly rotate your API tokens
+- **API Tokens**: Store Canvas API tokens securely and never commit them to version control
+- **Environment Variables**: Use secure configuration management for production deployments
+- **Token Rotation**: Regularly rotate your Canvas API tokens for security
+- **Permissions**: Ensure Canvas API tokens have only the necessary permissions for your use case
+
+## Troubleshooting
+
+### Common Issues
+
+**Authentication Errors**
+- Verify your Canvas API token is valid and not expired
+- Check that the base URL matches your Canvas instance
+- Ensure the token has sufficient permissions for the operations you're attempting
+
+**Connection Issues**
+- Confirm your Canvas instance URL is correct (include https://)
+- Check network connectivity to your Canvas instance
+- Verify API endpoints are accessible from your environment
+
+**Draft Management**
+- Drafts are stored locally in the `discussion_drafts/` directory
+- If drafts aren't persisting, check file system permissions
+- Draft IDs follow the format: `{topicId}_{entryId}_{timestamp}`
+
+**MCP Integration**
+- Ensure the MCP server is properly configured in your client
+- Check that the built JavaScript files exist in the `dist/` directory
+- Verify Node.js version compatibility (18+)
+
+### Getting Help
+
+1. Check the Canvas API documentation for endpoint-specific issues
+2. Review the OpenAPI specification included in this repository
+3. Enable debug logging to troubleshoot API calls
+4. Verify tool parameters match the expected schema
+
+## Contributing
+
+This tool is built using the official Canvas LMS OpenAPI specification. When contributing:
+
+1. Follow existing code patterns and TypeScript conventions
+2. Add appropriate type definitions for new Canvas API responses
+3. Include usage examples in the README for new tools
+4. Test new functionality with a development Canvas instance
 
 ## License
 
 This project is licensed under the Apache 2.0 License - see the Canvas OpenAPI specification license for details.
+
+## Acknowledgments
+
+- Built using the official Canvas LMS REST API
+- Canvas OpenAPI specification from [Laura Schauer's repository](https://gitlab.com/lauraschauer/canvas-openapi-specification)
+- Powered by the Model Context Protocol (MCP) SDK
